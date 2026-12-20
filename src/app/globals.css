@@ -64,7 +64,6 @@ img {
   isolation: isolate;
   min-height: min(790px, 100svh);
   scroll-margin-top: 6rem;
-  overflow: hidden;
   padding: 18px clamp(22px, 5.5vw, 88px) 25px;
   background:
     radial-gradient(ellipse at 50% 27%, rgb(29 78 216 / 9%), transparent 58%),
@@ -123,7 +122,7 @@ img {
 
 .hero-copy {
   position: relative;
-  z-index: 2;
+  z-index: 10;
   padding-top: clamp(42px, 7vh, 75px);
   text-align: center;
 }
@@ -158,22 +157,9 @@ img {
   vertical-align: top;
 }
 
-.hero-role {
-  position: relative;
-  z-index: 2;
-  margin: 16px 0 0;
-  font-size: clamp(12px, 1.25vw, 16px);
-  font-weight: 500;
-  letter-spacing: 0.025em;
-}
-
-.hero-role span {
-  color: var(--navy-accent);
-}
-
 .hero-portrait {
   position: absolute;
-  z-index: 1;
+  z-index: 20;
   bottom: 28px;
   left: 50%;
   width: min(53vw, 710px);
@@ -188,7 +174,7 @@ img {
 
 .hero-note {
   position: absolute;
-  z-index: 2;
+  z-index: 30;
   bottom: 29%;
   width: min(18%, 225px);
   margin: 0;
@@ -207,7 +193,7 @@ img {
 
 .hero-bottom {
   position: absolute;
-  z-index: 3;
+  z-index: 30;
   right: clamp(22px, 5.5vw, 88px);
   bottom: 20px;
   left: clamp(22px, 5.5vw, 88px);
@@ -422,6 +408,8 @@ img {
 }
 
 .journey-place {
+  position: relative;
+  z-index: 10;
   margin: 0;
   color: var(--text-muted);
   font-size: 12px;
@@ -1259,12 +1247,6 @@ img {
 
   .hero-name {
     font-size: clamp(4.2rem, 19.5vw, 7.5rem);
-  }
-
-  .hero-role {
-    max-width: 240px;
-    margin: 13px auto 0;
-    font-size: 12px;
   }
 
   .hero-portrait {

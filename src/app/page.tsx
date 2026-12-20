@@ -65,7 +65,6 @@ export default function Home() {
           <h1 className="hero-name" id="hero-title">
             ERFAN<span className="hero-mark">®</span>
           </h1>
-          <p className="hero-role">Web Developer <span>&</span> UI/UX Designer</p>
         </div>
 
         <div className="hero-portrait">
