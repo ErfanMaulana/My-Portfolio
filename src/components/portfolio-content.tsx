@@ -40,6 +40,7 @@ const emailAddress = "erf4nmaulana@gmail.com";
 
 export function PortfolioContent({ projects }: PortfolioContentProps) {
   const { messages } = useLanguage();
+  const mainRef = useRef<HTMLElement>(null);
   const [copyStatus, setCopyStatus] = useState<"copied" | "error" | null>(
     null,
   );
@@ -53,6 +54,104 @@ export function PortfolioContent({ projects }: PortfolioContentProps) {
     },
     [],
   );
+
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main) return;
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
+    let observer: IntersectionObserver | null = null;
+    let mutationObserver: MutationObserver | null = null;
+
+    if (!reducedMotion.matches && "IntersectionObserver" in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const element = entry.target as HTMLElement;
+            element.dataset.revealed = "true";
+            observer?.unobserve(element);
+          }
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+      );
+
+      const observeRevealElement = (element: HTMLElement) => {
+        if (element.hasAttribute("data-reveal-stagger")) {
+          const siblings = Array.from(
+            element.parentElement?.children ?? [],
+          ).filter((sibling) => sibling.hasAttribute("data-reveal-stagger"));
+          element.style.setProperty(
+            "--reveal-delay",
+            `${Math.max(0, siblings.indexOf(element)) * 55}ms`,
+          );
+        }
+        observer?.observe(element);
+      };
+
+      main.classList.add("has-scroll-reveal");
+      main
+        .querySelectorAll<HTMLElement>("[data-reveal]")
+        .forEach(observeRevealElement);
+      mutationObserver = new MutationObserver((records) => {
+        for (const record of records) {
+          for (const node of record.addedNodes) {
+            if (!(node instanceof HTMLElement)) continue;
+            if (node.matches("[data-reveal]")) observeRevealElement(node);
+            node
+              .querySelectorAll<HTMLElement>("[data-reveal]")
+              .forEach(observeRevealElement);
+          }
+        }
+      });
+      mutationObserver.observe(main, { childList: true, subtree: true });
+    }
+
+    const hero = main.querySelector<HTMLElement>(".hero");
+    const heroImage = main.querySelector<HTMLElement>(".hero-image");
+    const heroName = main.querySelector<HTMLElement>(".hero-name");
+    let parallaxFrame: number | null = null;
+
+    const updateParallax = () => {
+      parallaxFrame = null;
+      if (!hero || !heroImage || !heroName) return;
+
+      if (reducedMotion.matches) {
+        heroImage.style.setProperty("--hero-image-parallax", "0px");
+        heroName.style.setProperty("--hero-name-parallax", "0px");
+        return;
+      }
+
+      const progress = Math.min(window.scrollY, hero.offsetHeight);
+      const offset = Math.min(progress * 0.035, 18);
+      heroImage.style.setProperty("--hero-image-parallax", `${offset}px`);
+      heroName.style.setProperty("--hero-name-parallax", `${-offset * 0.55}px`);
+    };
+
+    const scheduleParallax = () => {
+      if (parallaxFrame !== null) return;
+      parallaxFrame = window.requestAnimationFrame(updateParallax);
+    };
+
+    window.addEventListener("scroll", scheduleParallax, { passive: true });
+    window.addEventListener("resize", scheduleParallax);
+    reducedMotion.addEventListener("change", scheduleParallax);
+    scheduleParallax();
+
+    return () => {
+      observer?.disconnect();
+      mutationObserver?.disconnect();
+      main.classList.remove("has-scroll-reveal");
+      window.removeEventListener("scroll", scheduleParallax);
+      window.removeEventListener("resize", scheduleParallax);
+      reducedMotion.removeEventListener("change", scheduleParallax);
+      if (parallaxFrame !== null) {
+        window.cancelAnimationFrame(parallaxFrame);
+      }
+    };
+  }, []);
 
   async function copyEmail() {
     try {
@@ -69,7 +168,7 @@ export function PortfolioContent({ projects }: PortfolioContentProps) {
   }
 
   return (
-    <main>
+    <main ref={mainRef}>
       <SiteNavigation />
       <section className="hero" id="home" aria-labelledby="hero-title">
         <div className="hero-copy">
@@ -110,7 +209,7 @@ export function PortfolioContent({ projects }: PortfolioContentProps) {
         id="about"
         aria-labelledby="about-title"
       >
-        <div className="about-heading">
+        <div className="about-heading" data-reveal>
           <p className="eyebrow">{messages.about.eyebrow}</p>
           <h2 className="section-title" id="about-title">
             {messages.about.title}
@@ -120,7 +219,7 @@ export function PortfolioContent({ projects }: PortfolioContentProps) {
           </a>
         </div>
 
-        <div className="about-content">
+        <div className="about-content" data-reveal>
           <div className="about-photo">
             <Image
               src="/profil.png"
@@ -153,7 +252,7 @@ export function PortfolioContent({ projects }: PortfolioContentProps) {
         id="journey"
         aria-labelledby="journey-title"
       >
-        <div className="section-heading-row">
+        <div className="section-heading-row" data-reveal>
           <div>
             <p className="eyebrow">{messages.journey.eyebrow}</p>
             <h2 className="section-title" id="journey-title">
@@ -164,7 +263,12 @@ export function PortfolioContent({ projects }: PortfolioContentProps) {
         </div>
 
         <div className="journey-grid">
-          <article className="journey-card" id="experience">
+          <article
+            className="journey-card"
+            data-reveal
+            data-reveal-stagger
+            id="experience"
+          >
             <div className="journey-card-top">
               <span className="card-icon" aria-hidden="true">
                 ↗
@@ -193,7 +297,12 @@ export function PortfolioContent({ projects }: PortfolioContentProps) {
             </div>
           </article>
 
-          <article className="journey-card education-card" id="education">
+          <article
+            className="journey-card education-card"
+            data-reveal
+            data-reveal-stagger
+            id="education"
+          >
             <div className="journey-card-top">
               <span className="card-icon" aria-hidden="true">
                 ✳
@@ -228,16 +337,22 @@ export function PortfolioContent({ projects }: PortfolioContentProps) {
       <CredentialsGallery />
 
       <section className="faq section-wrap" aria-labelledby="faq-title">
-        <div className="faq-intro">
+        <div className="faq-intro" data-reveal>
           <p className="eyebrow">{messages.faq.eyebrow}</p>
           <h2 className="section-title" id="faq-title">
             {messages.faq.title}
           </h2>
           <p>{messages.faq.intro}</p>
         </div>
-        <div className="faq-list">
+        <div className="faq-list" data-reveal>
           {messages.faq.items.map((item, index) => (
-            <details className="faq-item" key={item.question} open={index === 0}>
+            <details
+              className="faq-item"
+              data-reveal
+              data-reveal-stagger
+              key={item.question}
+              open={index === 0}
+            >
               <summary>{item.question}</summary>
               <p>
                 {item.answer}
@@ -256,7 +371,7 @@ export function PortfolioContent({ projects }: PortfolioContentProps) {
         </div>
       </section>
 
-      <div aria-hidden="true" className="marquee-band">
+      <div aria-hidden="true" className="marquee-band" data-reveal>
         <div className="marquee-track">
           {[0, 1, 2, 3].map((item) => (
             <span className="marquee-phrase" key={item}>
@@ -274,7 +389,7 @@ export function PortfolioContent({ projects }: PortfolioContentProps) {
         id="contact"
         aria-labelledby="contact-title"
       >
-        <div className="contact-panel">
+        <div className="contact-panel" data-reveal>
           <div className="contact-swoop" aria-hidden="true" />
           <p className="eyebrow">{messages.contact.eyebrow}</p>
           <h2 id="contact-title">

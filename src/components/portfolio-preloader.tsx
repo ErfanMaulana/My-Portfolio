@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useScrollLock } from "@/components/smooth-scroll-provider";
 import { useLanguage } from "@/i18n/language-provider";
 
 const SESSION_KEY = "portfolio-preloader-seen";
@@ -9,6 +10,7 @@ const EXIT_DURATION = 460;
 
 export function PortfolioPreloader() {
   const { locale, messages } = useLanguage();
+  const acquireScrollLock = useScrollLock();
   const [isVisible, setIsVisible] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -90,6 +92,11 @@ export function PortfolioPreloader() {
   useEffect(() => {
     if (isVisible) skipButtonRef.current?.focus();
   }, [isVisible]);
+
+  useEffect(() => {
+    if (!isVisible) return;
+    return acquireScrollLock();
+  }, [acquireScrollLock, isVisible]);
 
   if (!isVisible) return null;
 

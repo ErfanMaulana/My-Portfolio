@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { useScrollLock } from "@/components/smooth-scroll-provider";
 
 type ModalDialogProps = {
   children: ReactNode;
@@ -17,6 +18,7 @@ export function ModalDialog({
   onClose,
 }: ModalDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const acquireScrollLock = useScrollLock();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -26,8 +28,7 @@ export function ModalDialog({
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const releaseScrollLock = acquireScrollLock();
 
     const getFocusableElements = () =>
       Array.from(
@@ -65,12 +66,12 @@ export function ModalDialog({
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
+      releaseScrollLock();
       if (previousFocus && previousFocus !== document.body) {
         previousFocus.focus();
       }
     };
-  }, [onClose]);
+  }, [acquireScrollLock, onClose]);
 
   return (
     <div

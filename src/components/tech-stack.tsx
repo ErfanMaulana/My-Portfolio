@@ -1,8 +1,29 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { useLanguage } from "@/i18n/language-provider";
+import type { Messages } from "@/i18n/messages";
 import type { Project } from "@/types/portfolio";
+import {
+  siCss,
+  siFigma,
+  siGit,
+  siGithub,
+  siHtml5,
+  siJavascript,
+  siLaravel,
+  siMysql,
+  siNextdotjs,
+  siNodedotjs,
+  siPhp,
+  siPython,
+  siReact,
+  siSupabase,
+  siTailwindcss,
+  siTypescript,
+  type SimpleIcon,
+} from "simple-icons/icons";
 
 type TechCategory = "frontend" | "backend" | "tools";
 type TechFilter = "all" | TechCategory;
@@ -10,6 +31,70 @@ type TechFilter = "all" | TechCategory;
 type TechStackProps = {
   projects: Project[];
 };
+
+type TechnologyName = Messages["techStack"]["items"][number]["name"];
+type TechnologyLogo = SimpleIcon | { kind: "api" } | { src: string };
+
+const technologyLogos: Record<TechnologyName, readonly TechnologyLogo[]> = {
+  React: [siReact],
+  "Next.js": [siNextdotjs],
+  TypeScript: [siTypescript],
+  "Tailwind CSS": [siTailwindcss],
+  HTML: [siHtml5],
+  CSS: [siCss],
+  JavaScript: [siJavascript],
+  PHP: [siPhp],
+  Laravel: [siLaravel],
+  Python: [siPython],
+  "Node.js": [siNodedotjs],
+  Supabase: [siSupabase],
+  MySQL: [siMysql],
+  "REST API": [{ kind: "api" }],
+  Figma: [siFigma],
+  Canva: [{ src: "/tech-icons/canva.svg" }],
+  "Git & GitHub": [siGit, siGithub],
+  "VS Code": [{ src: "/tech-icons/vscode.svg" }],
+};
+
+function TechnologyBrandIcon({ logo }: { logo: TechnologyLogo }) {
+  if ("src" in logo) {
+    return (
+      <Image
+        alt=""
+        className="tech-card-logo-image"
+        height={28}
+        src={logo.src}
+        width={28}
+      />
+    );
+  }
+
+  if ("kind" in logo) {
+    return (
+      <svg
+        aria-hidden="true"
+        className="tech-card-logo-mark tech-card-api-mark"
+        fill="none"
+        viewBox="0 0 24 24"
+      >
+        <circle cx="5" cy="12" r="2" />
+        <circle cx="19" cy="7" r="2" />
+        <circle cx="19" cy="17" r="2" />
+        <path d="m7 11 10-3M7 13l10 3" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg
+      aria-hidden="true"
+      className="tech-card-logo-mark"
+      viewBox="0 0 24 24"
+    >
+      <path d={logo.path} fill={`#${logo.hex}`} />
+    </svg>
+  );
+}
 
 export function TechStack({ projects }: TechStackProps) {
   const { messages } = useLanguage();
@@ -37,7 +122,7 @@ export function TechStack({ projects }: TechStackProps) {
       className="skills section-wrap"
       id="skills"
     >
-      <div className="section-heading-row">
+      <div className="section-heading-row" data-reveal>
         <div>
           <p className="eyebrow">{messages.techStack.eyebrow}</p>
           <h2 className="section-title" id="skills-title">
@@ -75,10 +160,25 @@ export function TechStack({ projects }: TechStackProps) {
           ).length;
 
           return (
-            <article className="tech-card" key={technology.name}>
-              <p className="tech-card-category">
-                {getCategoryLabel(technology.category)}
-              </p>
+            <article
+              className="tech-card"
+              data-reveal
+              data-reveal-stagger
+              key={technology.name}
+            >
+              <div className="tech-card-topline">
+                <p className="tech-card-category">
+                  {getCategoryLabel(technology.category)}
+                </p>
+                <span aria-hidden="true" className="tech-card-logo">
+                  {technologyLogos[technology.name].map((logo, index) => (
+                    <TechnologyBrandIcon
+                      key={`${technology.name}-${index}`}
+                      logo={logo}
+                    />
+                  ))}
+                </span>
+              </div>
               <h3>{technology.name}</h3>
               <p className="tech-card-description">
                 {technology.description}

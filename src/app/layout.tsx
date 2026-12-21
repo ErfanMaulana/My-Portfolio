@@ -4,6 +4,8 @@ import { LanguageProvider } from "@/i18n/language-provider";
 import { getMessages } from "@/i18n/messages";
 import { getRequestLocale } from "@/i18n/server-locale";
 import { PortfolioPreloader } from "@/components/portfolio-preloader";
+import { SmoothScrollProvider } from "@/components/smooth-scroll-provider";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -44,8 +46,10 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <LanguageProvider initialLocale={initialLocale}>
-          <PortfolioPreloader />
-          {children}
+          <SmoothScrollProvider>
+            <PortfolioPreloader />
+            {children}
+          </SmoothScrollProvider>
         </LanguageProvider>
       </body>
     </html>

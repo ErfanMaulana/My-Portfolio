@@ -25,7 +25,7 @@ export function CollaborationHighlights() {
       className="highlights section-wrap"
       aria-labelledby="highlights-title"
     >
-      <div className="section-heading-row">
+      <div className="section-heading-row" data-reveal>
         <div>
           <p className="eyebrow">{messages.highlights.eyebrow}</p>
           <h2 className="section-title" id="highlights-title">
@@ -53,6 +53,7 @@ export function CollaborationHighlights() {
         </div>
       </div>
       <div
+        data-reveal
         className="highlight-track"
         ref={trackRef}
         role="region"
@@ -60,7 +61,12 @@ export function CollaborationHighlights() {
         tabIndex={0}
       >
         {messages.highlights.cards.map((highlight) => (
-          <article className="highlight-card" key={highlight.index}>
+          <article
+            className="highlight-card"
+            data-reveal
+            data-reveal-stagger
+            key={highlight.index}
+          >
             <div className="highlight-card-top">
               <span className="highlight-index">{highlight.index}</span>
               <span aria-hidden="true">↗</span>

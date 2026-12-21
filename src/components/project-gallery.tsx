@@ -47,7 +47,7 @@ export function ProjectGallery({ projects }: ProjectGalleryProps) {
         aria-labelledby="projects-title"
       >
         <div className="projects-inner">
-          <div className="projects-heading">
+          <div className="projects-heading" data-reveal>
             <div>
               <p className="eyebrow">{messages.projects.eyebrow}</p>
               <h2 id="projects-title">{messages.projects.title}</h2>
@@ -57,6 +57,7 @@ export function ProjectGallery({ projects }: ProjectGalleryProps) {
 
           <div
             className="project-filters"
+            data-reveal
             role="group"
             aria-label={messages.projects.filterLabel}
           >
@@ -84,7 +85,12 @@ export function ProjectGallery({ projects }: ProjectGalleryProps) {
                     : undefined;
 
                 return (
-                  <article className="project-card" key={project.slug}>
+                  <article
+                    className="project-card"
+                    data-reveal
+                    data-reveal-stagger
+                    key={project.slug}
+                  >
                     <button
                       aria-haspopup="dialog"
                       aria-label={`${messages.projects.openCaseStudy} ${project.title}`}

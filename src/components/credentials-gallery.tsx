@@ -46,7 +46,7 @@ export function CredentialsGallery() {
       className="credentials section-wrap"
       id="credentials"
     >
-      <div className="section-heading-row">
+      <div className="section-heading-row" data-reveal>
         <div>
           <p className="eyebrow">{messages.credentials.eyebrow}</p>
           <h2 className="section-title" id="credentials-title">
@@ -79,6 +79,8 @@ export function CredentialsGallery() {
           <button
             aria-haspopup="dialog"
             className="credential-card"
+            data-reveal
+            data-reveal-stagger
             key={credential.id}
             onClick={() => setSelectedCredentialId(credential.id)}
             type="button"
