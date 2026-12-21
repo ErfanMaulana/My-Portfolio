@@ -1,40 +1,11 @@
 "use client";
 
 import { useRef } from "react";
-
-const highlights = [
-  {
-    eyebrow: "PROJECT MANAGEMENT",
-    title: "Menyatukan arah tim.",
-    description:
-      "Membagi tugas, menyusun timeline, dan memantau progres tim untuk proyek LSP SMKN 1 Ciamis.",
-    index: "01",
-  },
-  {
-    eyebrow: "FRONTEND DEVELOPMENT",
-    title: "Mewujudkan desain ke web.",
-    description:
-      "Mengimplementasikan halaman Beranda, Kompetensi & Data Skema, dan Kontak dengan HTML dan CSS.",
-    index: "02",
-  },
-  {
-    eyebrow: "EDUCATION SUPPORT",
-    title: "Mendukung proses belajar.",
-    description:
-      "Mengelola data peserta dan mendampingi fasilitator dalam pelatihan Koding dan Kecerdasan Artifisial.",
-    index: "03",
-  },
-  {
-    eyebrow: "FULL STACK DEVELOPMENT",
-    title: "Membantu pemesanan lebih mudah.",
-    description:
-      "Mengembangkan website POS Cafe Engineering untuk mendukung pemesanan makanan dan minuman.",
-    index: "04",
-  },
-];
+import { useLanguage } from "@/i18n/language-provider";
 
 export function CollaborationHighlights() {
   const trackRef = useRef<HTMLDivElement>(null);
+  const { messages } = useLanguage();
 
   function moveTrack(direction: -1 | 1) {
     const track = trackRef.current;
@@ -56,22 +27,25 @@ export function CollaborationHighlights() {
     >
       <div className="section-heading-row">
         <div>
-          <p className="eyebrow">HIGHLIGHT KOLABORASI</p>
+          <p className="eyebrow">{messages.highlights.eyebrow}</p>
           <h2 className="section-title" id="highlights-title">
-            Kontribusi nyata, dibangun bersama.
+            {messages.highlights.title}
           </h2>
         </div>
-        <div className="highlight-controls" aria-label="Navigasi highlight">
+        <div
+          className="highlight-controls"
+          aria-label={messages.highlights.regionLabel}
+        >
           <button
             type="button"
-            aria-label="Highlight sebelumnya"
+            aria-label={messages.highlights.previous}
             onClick={() => moveTrack(-1)}
           >
             ←
           </button>
           <button
             type="button"
-            aria-label="Highlight berikutnya"
+            aria-label={messages.highlights.next}
             onClick={() => moveTrack(1)}
           >
             →
@@ -82,10 +56,10 @@ export function CollaborationHighlights() {
         className="highlight-track"
         ref={trackRef}
         role="region"
-        aria-label="Daftar highlight kolaborasi"
+        aria-label={messages.highlights.regionLabel}
         tabIndex={0}
       >
-        {highlights.map((highlight) => (
+        {messages.highlights.cards.map((highlight) => (
           <article className="highlight-card" key={highlight.index}>
             <div className="highlight-card-top">
               <span className="highlight-index">{highlight.index}</span>

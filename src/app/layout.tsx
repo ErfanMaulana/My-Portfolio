@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import { LanguageProvider } from "@/i18n/language-provider";
+import { getMessages } from "@/i18n/messages";
+import { getRequestLocale } from "@/i18n/server-locale";
+import { PortfolioPreloader } from "@/components/portfolio-preloader";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -7,32 +11,43 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Erfan Eka Maulana — Web Developer & UI/UX Designer",
-  description:
-    "Portofolio Erfan Eka Maulana, Web Developer dan UI/UX Designer dari Ciamis, Jawa Barat.",
-  openGraph: {
-    title: "Erfan Eka Maulana — Web Developer & UI/UX Designer",
-    description:
-      "Portofolio Erfan Eka Maulana, Web Developer dan UI/UX Designer dari Ciamis, Jawa Barat.",
-    locale: "id_ID",
-    type: "website",
-  },
-  twitter: {
-    card: "summary",
-    title: "Erfan Eka Maulana — Web Developer & UI/UX Designer",
-    description:
-      "Portofolio Erfan Eka Maulana, Web Developer dan UI/UX Designer dari Ciamis, Jawa Barat.",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const messages = getMessages(locale);
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+  return {
+    title: messages.metadata.title,
+    description: messages.metadata.description,
+    openGraph: {
+      title: messages.metadata.title,
+      description: messages.metadata.description,
+      locale: locale === "id" ? "id_ID" : "en_US",
+      type: "website",
+    },
+    twitter: {
+      card: "summary",
+      title: messages.metadata.title,
+      description: messages.metadata.description,
+    },
+  };
+}
+
+export default async function RootLayout({
+  children,
+}: LayoutProps<"/">) {
+  const initialLocale = await getRequestLocale();
+
   return (
     <html
-      lang="id"
+      lang={initialLocale}
       className={`${geistSans.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <LanguageProvider initialLocale={initialLocale}>
+          <PortfolioPreloader />
+          {children}
+        </LanguageProvider>
+      </body>
     </html>
   );
 }
